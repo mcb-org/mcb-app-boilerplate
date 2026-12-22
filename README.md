@@ -105,3 +105,62 @@ Because `mcb-shared-auth` currently verifies JWT signature and expiry without ch
 Public sign-up inside `mcb-user-app` only ever creates a plain `USER`. Drivers cannot self-register from `mcb-driver-app`; driver accounts are provisioned within a tenant by `ORG_ADMIN` or `HR_MANAGER` and sign in using issued credentials or OTP.
 
 Upon authentication, the mobile client decodes the non-sensitive payload of the JWT (`sub`, `role`, `tenantId`) to scope local Hive/SQLite caches by `tenantId` and user ID. All local cache tables are wiped on sign-out or tenant switch to prevent cross-account data leakage on shared field devices.
+
+## Implemented reference structure
+
+This repository is the working Flutter template for both mobile apps. It compiles, analyzes cleanly (only informational lints from the current SDK) and ships unit + widget tests.
+
+```text
+lib/
+  main.dart                     # Loads EnvConfig; renders BootErrorApp when invalid
+  app/
+    app_dependencies.dart       # Composition root (network, storage, auth, repositories)
+    app_scope.dart              # InheritedWidget dependency access (of / read)
+    auth_gate.dart              # Switches between Splash, Login and authenticated tree
+    boot_error_app.dart         # Clear missing-config screen (no silent fallbacks)
+    mcb_app.dart                # MaterialApp + theme wiring
+  core/
+    config/                     # EnvConfig, AppRole, AppFlavor
+    error/                      # AppException + Dio error mapping
+    network/                    # ApiClient, Auth + Retry interceptors, SocketService, endpoints
+    services/                   # Secure storage, session manager, tenant-scoped cache, location
+    theme/                      # AppColors, AppTheme
+    utils/                      # JWT payload decoder, UUID v4 correlation IDs, formatting
+  features/
+    auth/                       # data / domain / presentation (password + register + OTP)
+    home/                       # placeholder signed-in screen for new apps
+  shared/widgets/               # AppTextField, feedback/empty/error/loading views
+test/                           # env, JWT, auth role guard, models, widgets
+```
+
+Quick start:
+
+```bash
+cp .env.example .env
+flutter pub get
+flutter test
+flutter run --dart-define-from-file=.env
+```
+
+Notes for maintainers:
+
+- `EnvConfig` has no default URL/prefix. `main()` catches `EnvConfigException` and shows `BootErrorApp`.
+- `AuthRepositoryImpl` validates the decoded JWT `role`/`sub` against `APP_ROLE`; mismatches are rejected and local storage is cleared.
+- `ApiClient` sends explicit JSON headers on mutations, adds a v4 `x-correlation-id`, retries transient/`502`/`503`/`429` with backoff+jitter and `Retry-After`, and runs a single queued `401` refresh.
+- `SocketService` uses `['websocket']`, authenticates with `auth.token` and reconnects when the token rotates.
+- `LocalCacheService` prefixes cache keys with `tenantId` + user id and is wiped on logout/tenant switch.
+- Never add `x-user-role`, `x-tenant-id` or similar identity headers from the client.
+
+## Creating a new persona app from this template
+
+1. Copy the repository and change `name` in `pubspec.yaml`, the Android/iOS identifiers and display names.
+2. Set `APP_ROLE` and `CLIENT_API_PREFIX` in `.env`; `EnvConfig` rejects the wrong persona role for a dedicated app.
+3. Add a feature using the same three layers: `domain/entities` + `domain/repositories` (pure Dart), `data/models` + `data/datasources` + `data/repositories`, `presentation/controllers` + `presentation/screens`.
+4. Keep screen composition in `lib/app/home_shell.dart`; screens must not import another feature's presentation or data layer.
+5. Register repositories in `lib/app/app_dependencies.dart`, subscribe to the persona's socket events and add model/role tests.
+
+## Follow-ups (intentionally out of scope for the template)
+
+- Push notifications (FCM) and deep links.
+- Offline write queue beyond the gateway retry policy.
+- iOS/Android release signing and store metadata.

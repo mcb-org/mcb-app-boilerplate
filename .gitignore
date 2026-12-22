@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local runtime configuration (copy .env.example -> .env)
+.env
+.env.*
+!.env.example
+
+# Android Gradle build artifacts
+/android/build/
+/android/app/build/
