@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shown while the persisted session is restored and validated.
 class SplashScreen extends StatelessWidget {

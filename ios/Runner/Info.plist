@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Medi Car BD uses your location while the app is open to find nearby ambulances and share your pickup point with your driver.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Mcb App Boilerplate</string>
 	<key>CFBundleExecutable</key>

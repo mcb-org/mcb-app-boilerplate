@@ -22,7 +22,9 @@ enum AppRole {
   static AppRole parse(String value) {
     final role = tryParse(value);
     if (role == null) {
-      throw ArgumentError('Unsupported APP_ROLE "$value". Expected USER or DRIVER.');
+      throw ArgumentError(
+        'Unsupported APP_ROLE "$value". Expected USER or DRIVER.',
+      );
     }
     return role;
   }

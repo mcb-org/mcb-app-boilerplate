@@ -12,10 +12,7 @@ class AuthTokensModel {
         'Token payload is missing accessToken or refreshToken',
       );
     }
-    return AuthTokens(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
-    );
+    return AuthTokens(accessToken: accessToken, refreshToken: refreshToken);
   }
 
   static Map<String, dynamic> toJson(AuthTokens tokens) {

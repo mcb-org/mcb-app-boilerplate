@@ -9,13 +9,12 @@ import 'package:dio/dio.dart';
 /// Jitter avoids a fleet of field devices retrying in lock-step behind CGNAT.
 class RetryInterceptor extends Interceptor {
   RetryInterceptor({
-    required Dio dio,
+    required this._dio,
     this.maxAttempts = 3,
     this.baseDelay = const Duration(milliseconds: 500),
     this.maxDelay = const Duration(seconds: 8),
     Random? random,
-  })  : _dio = dio,
-        _random = random ?? Random();
+  }) : _random = random ?? Random();
 
   final Dio _dio;
   final int maxAttempts;
