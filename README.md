@@ -25,10 +25,10 @@ The Flutter project enforces Clean Architecture with a feature-first module layo
 | --- | --- | --- |
 | `lib/core/config` | Environment validation and runtime flavor configuration | `env_config.dart`, `app_flavor.dart` |
 | `lib/core/network` | Dio REST client, interceptors and Socket.IO manager | `api_client.dart`, `auth_interceptor.dart`, `socket_service.dart` |
-| `lib/core/services` | Hardware-backed token storage, geolocator and FCM | `secure_storage_service.dart`, `location_service.dart` |
-| `lib/core/theme` | Material Expressive design tokens, light/dark themes and Ubuntu typography | `app_theme.dart`, `app_colors.dart` |
-| `lib/features/<name>/data` | DTOs, remote/local data sources and repository implementations | `auth_remote_datasource.dart`, `user_model.dart` |
-| `lib/features/<name>/domain` | Pure Dart entities, repository contracts and use cases | `user_entity.dart`, `auth_repository.dart` |
+| `lib/core/services` | Hardware-backed token storage, session manager, geolocator and tenant-scoped cache | `secure_storage_service.dart`, `session_manager.dart`, `local_cache_service.dart`, `location_service.dart` |
+| `lib/core/theme` | Material 3 brand tokens and light/dark themes | `app_theme.dart`, `app_colors.dart` |
+| `lib/features/<name>/data` | DTOs, remote/local data sources and repository implementations | `auth_remote_data_source.dart`, `auth_user_model.dart` |
+| `lib/features/<name>/domain` | Pure Dart entities, repository contracts and use cases | `auth_user.dart`, `auth_repository.dart` |
 | `lib/features/<name>/presentation` | State controllers/notifiers, screens and feature-scoped widgets | `login_screen.dart`, `auth_controller.dart` |
 
 Cross-feature imports between presentation or data layers are prohibited; shared state is exposed exclusively through `lib/core/` or domain contracts.
@@ -50,16 +50,25 @@ Rename the package identifier before building `mcb-user-app` or `mcb-driver-app`
 dart run change_app_package_name:main com.medicarbd.user
 ```
 
-When testing against a local `mcb-infra` Docker Compose stack, point `GATEWAY_BASE_URL` to the host loopback (`http://10.0.2.2:8000` on Android emulators, `http://localhost:8000` on iOS simulators) or pass configuration via `--dart-define-from-file`:
+When testing against a local `mcb-infra` Docker Compose stack, point `GATEWAY_BASE_URL` to the host loopback (`http://10.0.2.2:8000` on Android emulators, `http://localhost:8000` on iOS simulators) and `GATEWAY_WS_URL` to the matching WebSocket endpoint (`ws://10.0.2.2:8000` or `ws://localhost:8000`), then pass configuration via `--dart-define-from-file`:
 
 ```bash
 flutter run --dart-define-from-file=.env
 ```
 
+Android debug builds allow cleartext traffic for these local endpoints; release builds keep Android's secure default and require `https://` / `wss://` URLs. The template already declares the `INTERNET` and foreground location permissions on Android plus `NSLocationWhenInUseUsageDescription` on iOS so the bundled `GeolocatorLocationService` works out of the box. Add background-location permissions only in the driver persona.
+
 Production release artifacts are compiled with obfuscation and split debug symbols:
 
 ```bash
-flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols
+flutter build appbundle --release \
+  --dart-define-from-file=.env \
+  --obfuscate --split-debug-info=build/app/outputs/symbols
+
+# Side-loadable APK (uses the debug signing config declared in build.gradle.kts)
+flutter build apk --release \
+  --dart-define-from-file=.env \
+  --obfuscate --split-debug-info=build/app/outputs/symbols
 ```
 
 ## `mcb-user-app` versus `mcb-driver-app`
@@ -104,11 +113,11 @@ Because `mcb-shared-auth` currently verifies JWT signature and expiry without ch
 
 Public sign-up inside `mcb-user-app` only ever creates a plain `USER`. Drivers cannot self-register from `mcb-driver-app`; driver accounts are provisioned within a tenant by `ORG_ADMIN` or `HR_MANAGER` and sign in using issued credentials or OTP.
 
-Upon authentication, the mobile client decodes the non-sensitive payload of the JWT (`sub`, `role`, `tenantId`) to scope local Hive/SQLite caches by `tenantId` and user ID. All local cache tables are wiped on sign-out or tenant switch to prevent cross-account data leakage on shared field devices.
+Upon authentication, the mobile client decodes the non-sensitive payload of the JWT (`sub`, `role`, `tenantId`) to scope local cache entries by `tenantId` and user ID. All local cache entries are wiped on sign-out or tenant switch to prevent cross-account data leakage on shared field devices.
 
 ## Implemented reference structure
 
-This repository is the working Flutter template for both mobile apps. It compiles, analyzes cleanly (only informational lints from the current SDK) and ships unit + widget tests.
+This repository is the working Flutter template for both mobile apps. It compiles, analyzes cleanly (`flutter analyze` reports no issues) and ships unit + widget tests.
 
 ```text
 lib/
@@ -125,7 +134,7 @@ lib/
     network/                    # ApiClient, Auth + Retry interceptors, SocketService, endpoints
     services/                   # Secure storage, session manager, tenant-scoped cache, location
     theme/                      # AppColors, AppTheme
-    utils/                      # JWT payload decoder, UUID v4 correlation IDs, formatting
+    utils/                      # JWT payload decoder, UUID v4 correlation IDs
   features/
     auth/                       # data / domain / presentation (password + register + OTP)
     home/                       # placeholder signed-in screen for new apps
@@ -145,6 +154,7 @@ flutter run --dart-define-from-file=.env
 Notes for maintainers:
 
 - `EnvConfig` has no default URL/prefix. `main()` catches `EnvConfigException` and shows `BootErrorApp`.
+- Material widgets are imported from `package:material_ui/material_ui.dart`; Flutter 3.47+ deprecates `package:flutter/material.dart`.
 - `AuthRepositoryImpl` validates the decoded JWT `role`/`sub` against `APP_ROLE`; mismatches are rejected and local storage is cleared.
 - `ApiClient` sends explicit JSON headers on mutations, adds a v4 `x-correlation-id`, retries transient/`502`/`503`/`429` with backoff+jitter and `Retry-After`, and runs a single queued `401` refresh.
 - `SocketService` uses `['websocket']`, authenticates with `auth.token` and reconnects when the token rotates.
@@ -154,9 +164,9 @@ Notes for maintainers:
 ## Creating a new persona app from this template
 
 1. Copy the repository and change `name` in `pubspec.yaml`, the Android/iOS identifiers and display names.
-2. Set `APP_ROLE` and `CLIENT_API_PREFIX` in `.env`; `EnvConfig` rejects the wrong persona role for a dedicated app.
+2. Set `APP_ROLE`, `CLIENT_API_PREFIX`, `GATEWAY_BASE_URL` and `GATEWAY_WS_URL` in `.env`; `EnvConfig` rejects malformed URLs and wrong persona roles for a dedicated app.
 3. Add a feature using the same three layers: `domain/entities` + `domain/repositories` (pure Dart), `data/models` + `data/datasources` + `data/repositories`, `presentation/controllers` + `presentation/screens`.
-4. Keep screen composition in `lib/app/home_shell.dart`; screens must not import another feature's presentation or data layer.
+4. Keep screen composition in a shell widget (for example `lib/app/home_shell.dart`, which persona apps replace `HomeScreen` with); screens must not import another feature's presentation or data layer.
 5. Register repositories in `lib/app/app_dependencies.dart`, subscribe to the persona's socket events and add model/role tests.
 
 ## Follow-ups (intentionally out of scope for the template)

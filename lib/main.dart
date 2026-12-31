@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app/app_dependencies.dart';
 import 'app/boot_error_app.dart';
@@ -15,10 +15,6 @@ Future<void> main() async {
   } on EnvConfigException catch (error) {
     runApp(BootErrorApp(message: error.message));
   } catch (error) {
-    runApp(
-      BootErrorApp(
-        message: 'The app could not start: $error',
-      ),
-    );
+    runApp(BootErrorApp(message: 'The app could not start: $error'));
   }
 }

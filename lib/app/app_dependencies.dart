@@ -46,10 +46,7 @@ class AppDependencies {
     final locationService = const GeolocatorLocationService();
 
     // Event names this app listens to. Persona apps override/extend this list.
-    final socketService = SocketService(
-      env: env,
-      events: const [],
-    );
+    final socketService = SocketService(env: env, events: const []);
 
     final apiClient = ApiClient(
       env: env,

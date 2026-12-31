@@ -28,8 +28,7 @@ class SocketEvent {
 /// The connection is recreated after token rotation so reconnects use the new
 /// token instead of failing gateway validation with an expired one.
 class SocketService {
-  SocketService({required EnvConfig env, this.events = const []})
-      : _env = env;
+  SocketService({required this._env, this.events = const []});
 
   final EnvConfig _env;
 
@@ -48,8 +47,9 @@ class SocketService {
   bool get isConnected => _socket?.connected == true;
 
   /// Events scoped to one socket event name.
-  Stream<dynamic> on(String eventName) =>
-      _controller.stream.where((event) => event.name == eventName).map((e) => e.data);
+  Stream<dynamic> on(String eventName) => _controller.stream
+      .where((event) => event.name == eventName)
+      .map((e) => e.data);
 
   /// Connects (or reconnects with a fresh token) if a token is available.
   void connect({required String token}) {

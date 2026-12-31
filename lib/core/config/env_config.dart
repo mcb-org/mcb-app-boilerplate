@@ -106,7 +106,8 @@ class EnvConfig {
   }
 
   /// Builds an API path under this app's own backend client prefix.
-  String clientPath(String path) => '$clientApiPrefix${_withLeadingSlash(path)}';
+  String clientPath(String path) =>
+      '$clientApiPrefix${_withLeadingSlash(path)}';
 
   /// Builds a path under the shared auth prefix (`/api/v1/auth`).
   String authPath(String path) => '$authApiPrefix${_withLeadingSlash(path)}';

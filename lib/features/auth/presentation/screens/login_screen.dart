@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_scope.dart';
 import '../../../../core/config/app_role.dart';
@@ -144,11 +144,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: auth.busy
                                 ? null
                                 : () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            const OtpLoginScreen(),
-                                      ),
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const OtpLoginScreen(),
                                     ),
+                                  ),
                             child: const Text('Sign in with phone OTP'),
                           ),
                           const SizedBox(height: 8),
@@ -156,11 +155,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: auth.busy
                                 ? null
                                 : () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            const RegisterScreen(),
-                                      ),
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const RegisterScreen(),
                                     ),
+                                  ),
                             child: const Text('New here? Create an account'),
                           ),
                         ],

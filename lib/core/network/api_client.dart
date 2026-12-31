@@ -54,9 +54,7 @@ class ApiClient {
         onSessionExpired: onSessionExpired,
       ),
     );
-    _dio.interceptors.add(
-      RetryInterceptor(dio: retryDio),
-    );
+    _dio.interceptors.add(RetryInterceptor(dio: retryDio));
   }
 
   final EnvConfig _env;
@@ -226,7 +224,8 @@ AppException mapDioError(DioException error) {
   }
   if (status == 409) {
     return AppException(
-      message ?? 'That action conflicts with the current state. Please refresh.',
+      message ??
+          'That action conflicts with the current state. Please refresh.',
       kind: AppExceptionKind.conflict,
       statusCode: status,
       cause: error,
@@ -298,7 +297,9 @@ String? _serverMessage(Object? data) {
       if (parts.isNotEmpty) return parts.join(', ');
     }
   }
-  if (data is String && data.trim().isNotEmpty && !data.trim().startsWith('<')) {
+  if (data is String &&
+      data.trim().isNotEmpty &&
+      !data.trim().startsWith('<')) {
     return data.trim();
   }
   return null;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_scope.dart';
 import '../../../auth/domain/entities/auth_user.dart';
@@ -56,10 +56,7 @@ class HomeScreen extends StatelessWidget {
                     label: 'App role',
                     value: deps.env.appRole.wireValue,
                   ),
-                  _InfoRow(
-                    label: 'Gateway',
-                    value: deps.env.gatewayBaseUrl,
-                  ),
+                  _InfoRow(label: 'Gateway', value: deps.env.gatewayBaseUrl),
                   _InfoRow(
                     label: 'Client prefix',
                     value: deps.env.clientApiPrefix,
@@ -110,10 +107,7 @@ class _InfoRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
           ),
           Expanded(child: Text(value)),
         ],

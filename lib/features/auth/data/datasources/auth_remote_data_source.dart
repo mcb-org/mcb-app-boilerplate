@@ -34,8 +34,8 @@ class AuthRemoteDataSource {
       body: {
         'email': email,
         'password': password,
-        if (name != null) 'name': name,
-        if (phone != null) 'phone': phone,
+        'name': ?name,
+        'phone': ?phone,
       },
     );
     return _parseSession(json);
@@ -52,11 +52,7 @@ class AuthRemoteDataSource {
   }) async {
     final json = await _api.postJson(
       AuthEndpoints.verifyOtp,
-      body: {
-        'phone': phone,
-        'code': code,
-        if (name != null) 'name': name,
-      },
+      body: {'phone': phone, 'code': code, 'name': ?name},
     );
     return _parseSession(json);
   }
@@ -94,9 +90,7 @@ class AuthRemoteDataSource {
       }
       return AuthSession(
         user: AuthUserModel.fromJson(Map<String, dynamic>.from(userJson)),
-        tokens: AuthTokensModel.fromJson(
-          Map<String, dynamic>.from(tokensJson),
-        ),
+        tokens: AuthTokensModel.fromJson(Map<String, dynamic>.from(tokensJson)),
       );
     } on FormatException catch (error) {
       throw AppException(

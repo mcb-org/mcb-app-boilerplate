@@ -38,9 +38,7 @@ abstract class LocationService {
   Future<LocationPermission> checkPermission();
   Future<LocationPermission> requestPermission();
   Future<DevicePosition> getCurrentPosition();
-  Stream<DevicePosition> positionStream({
-    int distanceFilterMeters = 10,
-  });
+  Stream<DevicePosition> positionStream({int distanceFilterMeters = 10});
   Future<void> openAppSettings();
   Future<void> openLocationSettings();
 }
@@ -66,9 +64,7 @@ class GeolocatorLocationService implements LocationService {
   @override
   Future<DevicePosition> getCurrentPosition() async {
     final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-      ),
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
     return _map(position);
   }

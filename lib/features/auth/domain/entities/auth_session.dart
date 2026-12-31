@@ -9,9 +9,6 @@ class AuthSession {
   final AuthTokens tokens;
 
   AuthSession copyWith({AuthUser? user, AuthTokens? tokens}) {
-    return AuthSession(
-      user: user ?? this.user,
-      tokens: tokens ?? this.tokens,
-    );
+    return AuthSession(user: user ?? this.user, tokens: tokens ?? this.tokens);
   }
 }

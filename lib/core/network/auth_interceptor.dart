@@ -12,14 +12,12 @@ import 'api_endpoints.dart';
 /// no auth interceptor, which avoids re-entering the queue while it is locked.
 class AuthInterceptor extends QueuedInterceptorsWrapper {
   AuthInterceptor({
-    required SessionManager sessionManager,
-    required Dio retryDio,
-    required Dio refreshDio,
+    required this._sessionManager,
+    required this._retryDio,
+    required this._refreshDio,
     this.onTokenRotated,
     this.onSessionExpired,
-  }) : _sessionManager = sessionManager,
-       _retryDio = retryDio,
-       _refreshDio = refreshDio;
+  });
 
   final SessionManager _sessionManager;
   final Dio _retryDio;
@@ -43,7 +41,8 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     final status = err.response?.statusCode;
     final request = err.requestOptions;
-    final isAuthAttempt = request.extra[_retriedFlag] == true ||
+    final isAuthAttempt =
+        request.extra[_retriedFlag] == true ||
         AuthEndpoints.isPublicPath(request.path);
 
     if (status != 401 || isAuthAttempt) {
