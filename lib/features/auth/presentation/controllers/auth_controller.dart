@@ -15,14 +15,11 @@ enum AuthStatus { initializing, unauthenticated, authenticated }
 /// Presentation state for the whole session lifecycle.
 class AuthController extends ChangeNotifier {
   AuthController({
-    required AuthUseCases useCases,
-    required SessionManager sessionManager,
-    required SocketService socketService,
-    required LocalCacheService cacheService,
-  })  : _useCases = useCases,
-        _sessionManager = sessionManager,
-        _socketService = socketService,
-        _cacheService = cacheService {
+    required this._useCases,
+    required this._sessionManager,
+    required this._socketService,
+    required this._cacheService,
+  }) {
     _sessionManager.addListener(_handleSessionChanged);
   }
 
@@ -60,10 +57,9 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<bool> login({required String email, required String password}) {
-    return _run(() => _useCases.loginWithPassword(
-          email: email,
-          password: password,
-        ));
+    return _run(
+      () => _useCases.loginWithPassword(email: email, password: password),
+    );
   }
 
   Future<bool> register({
@@ -72,12 +68,14 @@ class AuthController extends ChangeNotifier {
     String? name,
     String? phone,
   }) {
-    return _run(() => _useCases.register(
-          email: email,
-          password: password,
-          name: name,
-          phone: phone,
-        ));
+    return _run(
+      () => _useCases.register(
+        email: email,
+        password: password,
+        name: name,
+        phone: phone,
+      ),
+    );
   }
 
   Future<bool> requestLoginCode({required String phone}) async {
@@ -102,11 +100,9 @@ class AuthController extends ChangeNotifier {
     required String code,
     String? name,
   }) {
-    return _run(() => _useCases.verifyLoginCode(
-          phone: phone,
-          code: code,
-          name: name,
-        ));
+    return _run(
+      () => _useCases.verifyLoginCode(phone: phone, code: code, name: name),
+    );
   }
 
   Future<void> logout() async {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/domain/entities/auth_user.dart';
 import '../features/auth/presentation/controllers/auth_controller.dart';
@@ -9,12 +9,10 @@ import 'app_scope.dart';
 
 /// Mounts the signed-in tree only after session restore and role validation.
 class AuthGate extends StatelessWidget {
-  const AuthGate({
-    super.key,
-    required this.authenticatedBuilder,
-  });
+  const AuthGate({super.key, required this.authenticatedBuilder});
 
-  final Widget Function(BuildContext context, AuthUser user) authenticatedBuilder;
+  final Widget Function(BuildContext context, AuthUser user)
+  authenticatedBuilder;
 
   @override
   Widget build(BuildContext context) {

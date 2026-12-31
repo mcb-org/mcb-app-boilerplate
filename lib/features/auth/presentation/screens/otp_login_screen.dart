@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_scope.dart';
 import '../../../../shared/widgets/app_form_fields.dart';
@@ -89,8 +89,9 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
                       const SizedBox(height: 12),
                       if (!_codeSent)
                         FilledButton(
-                          onPressed:
-                              auth.busy ? null : () => _requestCode(auth),
+                          onPressed: auth.busy
+                              ? null
+                              : () => _requestCode(auth),
                           child: const Text('Send code'),
                         )
                       else ...[

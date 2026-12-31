@@ -16,16 +16,13 @@ import '../datasources/auth_remote_data_source.dart';
 /// and storage is cleared instead of waiting for upstream 403s.
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
-    required AuthRemoteDataSource remoteDataSource,
-    required SessionManager sessionManager,
-    required LocalCacheService cacheService,
-    required AppRole expectedRole,
-  })  : _remote = remoteDataSource,
-        _sessionManager = sessionManager,
-        _cacheService = cacheService,
-        _expectedRole = expectedRole;
+    required this._remoteDataSource,
+    required this._sessionManager,
+    required this._cacheService,
+    required this._expectedRole,
+  });
 
-  final AuthRemoteDataSource _remote;
+  final AuthRemoteDataSource _remoteDataSource;
   final SessionManager _sessionManager;
   final LocalCacheService _cacheService;
   final AppRole _expectedRole;
@@ -35,7 +32,10 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final session = await _remote.login(email: email, password: password);
+    final session = await _remoteDataSource.login(
+      email: email,
+      password: password,
+    );
     _ensureAllowedSession(session);
     await _persist(session);
     return session;
@@ -48,7 +48,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String? name,
     String? phone,
   }) async {
-    final session = await _remote.register(
+    final session = await _remoteDataSource.register(
       email: email,
       password: password,
       name: name,
@@ -61,7 +61,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> requestLoginCode({required String phone}) {
-    return _remote.requestLoginCode(phone: phone);
+    return _remoteDataSource.requestLoginCode(phone: phone);
   }
 
   @override
@@ -70,7 +70,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String code,
     String? name,
   }) async {
-    final session = await _remote.verifyLoginCode(
+    final session = await _remoteDataSource.verifyLoginCode(
       phone: phone,
       code: code,
       name: name,
@@ -82,7 +82,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AuthUser> fetchMe() async {
-    final user = await _remote.fetchMe();
+    final user = await _remoteDataSource.fetchMe();
     _ensureAllowedUser(user);
     return user;
   }
@@ -99,7 +99,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
 
     try {
-      final user = await _remote.fetchMe();
+      final user = await _remoteDataSource.fetchMe();
       _ensureAllowedUser(user);
       final tokens = _sessionManager.tokens ?? cached.tokens;
       final refreshed = AuthSession(user: user, tokens: tokens);
@@ -124,7 +124,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() async {
     try {
       if (_sessionManager.isAuthenticated) {
-        await _remote.logout();
+        await _remoteDataSource.logout();
       }
     } catch (_) {
       // Logout must always clear local state even if the network is down.

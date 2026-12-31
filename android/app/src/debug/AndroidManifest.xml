@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Local mcb-infra runs on http://10.0.2.2:8000. Release builds keep
+         Android's secure-by-default cleartext policy. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Full-screen loading state.
 class AppLoadingView extends StatelessWidget {
@@ -105,7 +105,11 @@ class AppEmptyView extends StatelessWidget {
 }
 
 /// Shows a floating snack bar with an error or success message.
-void showAppMessage(BuildContext context, String message, {bool isError = false}) {
+void showAppMessage(
+  BuildContext context,
+  String message, {
+  bool isError = false,
+}) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
   messenger
@@ -113,8 +117,7 @@ void showAppMessage(BuildContext context, String message, {bool isError = false}
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            isError ? Theme.of(context).colorScheme.error : null,
+        backgroundColor: isError ? Theme.of(context).colorScheme.error : null,
       ),
     );
 }

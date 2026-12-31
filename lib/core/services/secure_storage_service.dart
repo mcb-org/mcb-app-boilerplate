@@ -13,16 +13,17 @@ import '../../features/auth/domain/entities/auth_user.dart';
 /// Nothing in here is cached in plain SharedPreferences.
 class SecureStorageService {
   SecureStorageService({FlutterSecureStorage? storage})
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(),
-              iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
-              ),
-              mOptions: MacOsOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
-              ),
-            );
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(),
+            iOptions: IOSOptions(
+              accessibility: KeychainAccessibility.first_unlock_this_device,
+            ),
+            mOptions: MacOsOptions(
+              accessibility: KeychainAccessibility.first_unlock_this_device,
+            ),
+          );
 
   final FlutterSecureStorage _storage;
 
@@ -34,7 +35,10 @@ class SecureStorageService {
   Future<AuthTokens?> readTokens() async {
     final access = await _storage.read(key: _accessTokenKey);
     final refresh = await _storage.read(key: _refreshTokenKey);
-    if (access == null || access.isEmpty || refresh == null || refresh.isEmpty) {
+    if (access == null ||
+        access.isEmpty ||
+        refresh == null ||
+        refresh.isEmpty) {
       return null;
     }
     return AuthTokens(accessToken: access, refreshToken: refresh);
@@ -64,7 +68,8 @@ class SecureStorageService {
     );
   }
 
-  Future<String?> readCache(String key) => _storage.read(key: '$_cachePrefix$key');
+  Future<String?> readCache(String key) =>
+      _storage.read(key: '$_cachePrefix$key');
 
   Future<void> writeCache(String key, String value) =>
       _storage.write(key: '$_cachePrefix$key', value: value);

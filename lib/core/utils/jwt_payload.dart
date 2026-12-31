@@ -25,7 +25,9 @@ class JwtPayload {
 
   bool get isExpired =>
       exp != null &&
-      DateTime.now().toUtc().isAfter(exp!.subtract(const Duration(seconds: 15)));
+      DateTime.now().toUtc().isAfter(
+        exp!.subtract(const Duration(seconds: 15)),
+      );
 
   /// Decodes the payload segment of a JWT. Returns null when malformed.
   static JwtPayload? tryDecode(String token) {
